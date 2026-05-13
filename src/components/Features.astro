@@ -1,0 +1,37 @@
+---
+const features = [
+  {
+    id: '01',
+    title: 'Light Cycle Arena',
+    description: 'High-speed vector combat. Only the fastest reflexes survive the light trails.',
+    glowClass: 'text-glow-cyan'
+  },
+  {
+    id: '02',
+    title: 'Disc Wars',
+    description: 'Tactical projectile combat. Calculate angles and predict opponent movement.',
+    glowClass: 'text-glow-orange'
+  },
+  {
+    id: '03',
+    title: 'The Sea of Simulation',
+    description: 'Open-world survival zone. Navigate the chaotic remnants of old code.',
+    glowClass: 'text-glow-cyan'
+  }
+];
+---
+<section id="tournament" class="py-[100px] px-[50px] max-w-[1200px] mx-auto relative z-10 max-md:py-[60px] max-md:px-[20px]">
+  <h2 class="text-center text-5xl mb-[60px] font-display uppercase tracking-widest max-md:text-4xl">
+    Tournament <span class="text-glow-orange">Sectors</span>
+  </h2>
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-[40px]">
+    {features.map(feature => (
+      <div class="group bg-bg-dark/60 border border-neon-cyan/40 p-[40px_30px] text-center transition-all duration-300 relative overflow-hidden hover:-translate-y-2.5 hover:shadow-[0_10px_30px_rgba(0,243,255,0.1)]">
+        <div class="absolute top-0 left-0 w-full h-[2px] bg-neon-cyan shadow-[0_0_10px_#00f3ff] scale-x-0 transition-transform duration-300 group-hover:scale-x-100"></div>
+        <div class={`font-display text-6xl font-black mb-5 opacity-80 ${feature.glowClass}`}>{feature.id}</div>
+        <h3 class="font-display text-2xl uppercase tracking-widest mb-[15px] text-white">{feature.title}</h3>
+        <p class="text-[#aaa] leading-relaxed">{feature.description}</p>
+      </div>
+    ))}
+  </div>
+</section>

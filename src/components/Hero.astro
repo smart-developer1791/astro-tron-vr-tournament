@@ -1,0 +1,113 @@
+---
+---
+<section class="min-h-screen flex items-center justify-center text-center relative pt-[80px] overflow-hidden">
+  <canvas id="tron-canvas" class="absolute top-0 left-0 w-full h-full z-0 opacity-60 pointer-events-none"></canvas>
+  <div class="relative z-10 max-w-[800px] px-[20px]">
+    <h1 class="text-[5rem] leading-[1.1] mb-[20px] drop-shadow-[0_0_20px_rgba(0,0,0,0.8)] font-display uppercase tracking-widest max-md:text-[3rem]">
+      Survive <span class="text-glow-cyan">The Grid</span>
+    </h1>
+    <p class="text-[1.5rem] text-[#ccc] mb-[40px] font-light tracking-wider drop-shadow-[0_0_10px_rgba(0,0,0,0.8)]">
+      The Ultimate Virtual Reality Esports Tournament of 2026.
+    </p>
+    <div class="flex gap-[20px] justify-center max-md:flex-col">
+      <a href="#join" class="btn btn-orange">Enter Tournament</a>
+      <a href="#spectate" class="btn">Spectator Mode</a>
+    </div>
+  </div>
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full z-[1] pointer-events-none" style="background: radial-gradient(circle, rgba(0, 243, 255, 0.1) 0%, transparent 70%);"></div>
+</section>
+
+<script>
+  const canvas = document.getElementById('tron-canvas') as HTMLCanvasElement;
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    class LightCycle {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      color: string;
+      history: {x: number, y: number}[];
+      maxHistory: number;
+
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        const speed = 2 + Math.random() * 3;
+        const angle = Math.floor(Math.random() * 4) * (Math.PI / 2);
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.color = Math.random() > 0.5 ? '#00f3ff' : '#ff5e00';
+        this.history = [];
+        this.maxHistory = 50 + Math.random() * 100;
+      }
+
+      update() {
+        this.history.push({x: this.x, y: this.y});
+        if (this.history.length > this.maxHistory) {
+          this.history.shift();
+        }
+
+        this.x += this.vx;
+        this.y += this.vy;
+
+        // Change direction randomly or if hitting walls
+        if (Math.random() < 0.02 || this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
+           const speed = Math.sqrt(this.vx*this.vx + this.vy*this.vy);
+           const angle = Math.floor(Math.random() * 4) * (Math.PI / 2);
+           this.vx = Math.cos(angle) * speed;
+           this.vy = Math.sin(angle) * speed;
+           
+           // Wrap around edges instead of bouncing to create a continuous grid feel
+           if (this.x < 0) this.x = width;
+           if (this.x > width) this.x = 0;
+           if (this.y < 0) this.y = height;
+           if (this.y > height) this.y = 0;
+           
+           // Clear history on wrap to avoid drawing lines across the screen
+           if (this.x === width || this.x === 0 || this.y === height || this.y === 0) {
+              this.history = [];
+           }
+        }
+      }
+
+      draw(ctx: CanvasRenderingContext2D) {
+        if (this.history.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(this.history[0].x, this.history[0].y);
+        for (let i = 1; i < this.history.length; i++) {
+          ctx.lineTo(this.history[i].x, this.history[i].y);
+        }
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = this.color;
+        ctx.stroke();
+      }
+    }
+
+    const cycles = Array.from({length: 15}, () => new LightCycle());
+
+    function animate() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, width, height);
+      cycles.forEach(c => {
+        c.update();
+        c.draw(ctx);
+      });
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  }
+</script>

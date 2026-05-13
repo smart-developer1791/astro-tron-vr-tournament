@@ -1,0 +1,99 @@
+---
+---
+<div class="fixed bottom-[30px] right-[30px] flex items-center gap-[15px] bg-bg-dark/80 border border-neon-cyan/40 p-[10px_20px] rounded-[4px] z-[100] backdrop-blur-sm max-md:bottom-[15px] max-md:right-[15px] max-md:p-[8px_15px]" id="audio-widget">
+  <button id="play-btn" class="bg-transparent border-none text-neon-cyan font-display text-[0.9rem] cursor-pointer flex items-center gap-[10px] outline-none transition-all duration-300 hover:drop-shadow-[0_0_8px_#00f3ff]">
+    <span class="icon">▶</span>
+    <span class="text">INIT_SYNTH.SYS</span>
+  </button>
+  <div class="flex gap-[3px] h-[15px] items-end" id="visualizer">
+    <div class="w-[4px] bg-neon-orange h-[2px] transition-all duration-100 bar" style="animation-delay: 0.1s"></div>
+    <div class="w-[4px] bg-neon-orange h-[2px] transition-all duration-100 bar" style="animation-delay: 0.3s"></div>
+    <div class="w-[4px] bg-neon-orange h-[2px] transition-all duration-100 bar" style="animation-delay: 0.0s"></div>
+    <div class="w-[4px] bg-neon-orange h-[2px] transition-all duration-100 bar" style="animation-delay: 0.4s"></div>
+    <div class="w-[4px] bg-neon-orange h-[2px] transition-all duration-100 bar" style="animation-delay: 0.2s"></div>
+  </div>
+</div>
+
+<style>
+  #audio-widget.playing .bar {
+    animation: bounce 0.5s infinite alternate;
+  }
+
+  @keyframes bounce {
+    0% { height: 2px; }
+    100% { height: 15px; box-shadow: 0 0 5px var(--color-neon-orange); }
+  }
+</style>
+
+<script>
+  const widget = document.getElementById('audio-widget');
+  const btn = document.getElementById('play-btn');
+  const icon = btn?.querySelector('.icon');
+
+  let isPlaying = false;
+  let audioCtx: AudioContext | null = null;
+  let osc1: OscillatorNode | null = null;
+  let osc2: OscillatorNode | null = null;
+  let gainNode: GainNode | null = null;
+  let filter: BiquadFilterNode | null = null;
+  let lfo: OscillatorNode | null = null;
+
+  function initAudio() {
+    audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    
+    // Main Mix
+    gainNode = audioCtx.createGain();
+    gainNode.gain.value = 0.05; // Keep it quiet
+    gainNode.connect(audioCtx.destination);
+
+    // Filter
+    filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 800;
+    filter.Q.value = 5;
+    filter.connect(gainNode);
+
+    // LFO for filter modulation
+    lfo = audioCtx.createOscillator();
+    lfo.type = "sine";
+    lfo.frequency.value = 0.5; // slow sweep
+    const lfoGain = audioCtx.createGain();
+    lfoGain.gain.value = 400;
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+    lfo.start();
+
+    // Drone oscillators
+    osc1 = audioCtx.createOscillator();
+    osc1.type = "sawtooth";
+    osc1.frequency.value = 55; // Low A
+    osc1.connect(filter);
+
+    osc2 = audioCtx.createOscillator();
+    osc2.type = "square";
+    osc2.frequency.value = 55.5; // Slight detune
+    osc2.connect(filter);
+  }
+
+  btn?.addEventListener('click', () => {
+    if (!isPlaying) {
+      if (!audioCtx) initAudio();
+      
+      if (audioCtx?.state === 'suspended') {
+        audioCtx.resume();
+      } else if (osc1 && osc2) {
+        osc1.start();
+        osc2.start();
+      }
+      
+      isPlaying = true;
+      widget?.classList.add('playing');
+      if (icon) icon.textContent = '⏸';
+    } else {
+      if (audioCtx) audioCtx.suspend();
+      isPlaying = false;
+      widget?.classList.remove('playing');
+      if (icon) icon.textContent = '▶';
+    }
+  });
+</script>
